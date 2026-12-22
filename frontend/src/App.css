@@ -1,0 +1,558 @@
+
+/* ==============================
+   GLOBAL APP
+================================ */
+
+.app {
+  min-height: 100vh;
+  background: #09090f;
+  color: #f5f5fa;
+}
+
+.main-content {
+  max-width: 1500px;
+  margin: auto;
+  padding: 30px 5%;
+}
+
+/* ==============================
+   NAVBAR
+================================ */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 18px 5%;
+  background: rgba(9, 9, 15, 0.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+}
+
+.brand-highlight {
+  color: #a78bfa;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  color: #a1a1aa;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: white;
+  background: rgba(139, 92, 246, 0.16);
+}
+
+.nav-link.active {
+  box-shadow: inset 0 -2px #a78bfa;
+}
+
+.navbar-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 230px;
+  padding: 11px 14px;
+  color: #a1a1aa;
+  background: #171720;
+  border: 1px solid #292936;
+  border-radius: 10px;
+}
+
+.navbar-search input {
+  width: 100%;
+  color: white;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+}
+
+/* ==============================
+   HERO SECTION
+================================ */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 460px;
+  margin-bottom: 65px;
+  padding: 55px;
+  overflow: hidden;
+  background-position: center;
+  background-size: cover;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 540px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  color: #c4b5fd;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hero-content h1 {
+  margin: 0 0 18px;
+  font-size: clamp(38px, 5vw, 66px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -2px;
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #d4d4dc;
+  font-size: 14px;
+}
+
+.meta-dot {
+  color: #71717a;
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #fbbf24;
+}
+
+.hero-description {
+  max-width: 490px;
+  color: #c4c4ce;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.primary-button {
+  color: white;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  box-shadow: 0 5px 25px rgba(139, 92, 246, 0.3);
+}
+
+.primary-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.45);
+}
+
+.secondary-button {
+  color: white;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.secondary-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.hero-label {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* ==============================
+   MOVIE SECTION
+================================ */
+
+.movie-section {
+  margin-bottom: 60px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.section-title-row svg {
+  color: #a78bfa;
+}
+
+.section-title-row h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.section-heading p {
+  margin: 8px 0 0 32px;
+  color: #858593;
+  font-size: 13px;
+}
+
+.movie-count {
+  padding: 7px 13px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+/* ==============================
+   MOVIE GRID AND CARDS
+================================ */
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 25px 19px;
+}
+
+.movie-card {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.movie-poster-wrapper {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: #1b1b27;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.movie-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s;
+}
+
+.movie-card:hover .movie-poster {
+  transform: scale(1.08);
+}
+
+.movie-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(9, 9, 15, 0.72);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.movie-card:hover .movie-overlay {
+  opacity: 1;
+}
+
+.play-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  color: white;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  border-radius: 50%;
+}
+
+.movie-rating {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  color: #fbbf24;
+  background: rgba(9, 9, 15, 0.85);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.movie-card-info {
+  padding: 12px 3px;
+}
+
+.movie-card-info h3 {
+  margin: 0 0 7px;
+  overflow: hidden;
+  color: #f4f4f8;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.movie-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  color: #858593;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.empty-state {
+  padding: 55px 20px;
+  text-align: center;
+  color: #858593;
+  background: #12121b;
+  border: 1px dashed #343443;
+  border-radius: 15px;
+}
+
+.empty-state svg {
+  color: #a78bfa;
+}
+
+.empty-state h3 {
+  color: white;
+}
+
+/* ==============================
+   MOVIE DETAILS MODAL
+================================ */
+
+.movie-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+.movie-modal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  width: min(550px, 100%);
+  padding: 25px;
+  background: #171720;
+  border: 1px solid #353545;
+  border-radius: 18px;
+}
+
+.movie-modal img {
+  width: 150px;
+  border-radius: 10px;
+}
+
+.movie-modal h2 {
+  margin-top: 0;
+}
+
+.movie-modal p {
+  color: #b4b4c0;
+  font-size: 14px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  color: white;
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* ==============================
+   FOOTER
+================================ */
+
+.app-footer {
+  margin-top: 75px;
+  padding: 25px 0;
+  color: #777784;
+  border-top: 1px solid #252530;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 900px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .navbar-search {
+    width: 100%;
+    order: 3;
+  }
+
+  .hero {
+    min-height: 410px;
+    padding: 35px;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content {
+    padding: 20px 4%;
+  }
+
+  .navbar {
+    padding: 14px 4%;
+  }
+
+  .navbar-brand {
+    font-size: 21px;
+  }
+
+  .navbar-links {
+    gap: 2px;
+  }
+
+  .nav-link {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .nav-link svg {
+    display: none;
+  }
+
+  .hero {
+    min-height: 440px;
+    padding: 25px;
+    background-position: 60% center;
+  }
+
+  .hero-content h1 {
+    font-size: 40px;
+  }
+
+  .hero-description {
+    font-size: 13px;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+  }
+
+  .section-title-row h2 {
+    font-size: 20px;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+
+  .movie-modal {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .movie-modal img {
+    width: 125px;
+  }
+
+  .hero-label {
+    display: none;
+  }
+}

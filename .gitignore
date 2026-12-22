@@ -1,0 +1,58 @@
+﻿
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+venv/
+venv312/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.class
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Raw datasets - preserve MovieLens movies.dat
+data/raw/*
+!data/raw/MovieLens/
+data/raw/MovieLens/*
+!data/raw/MovieLens/ml-1m/
+data/raw/MovieLens/ml-1m/*
+!data/raw/MovieLens/ml-1m/movies.dat
+
+# Large intermediate training files
+data/processed/ratings_train.csv
+data/processed/ratings_test.csv
+data/processed/ratings_validation.csv
+data/processed/collaborative_test_predictions.csv
+data/processed/final_collaborative_validation_predictions.csv
+data/processed/movie_match_candidates.csv
+data/processed/movie_match_year_mismatches.csv
+
+# Generated temporary files
+*.bak
+*.backup
+# Node.js dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Frontend and backend environment files
+frontend/.env
+backend/.env
