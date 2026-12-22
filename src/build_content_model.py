@@ -1,13 +1,12 @@
 
 import ast
-import re
 import json
+import re
+from pathlib import Path
+
 import joblib
 import numpy as np
 import pandas as pd
-
-from pathlib import Path
-from collections import Counter
 
 
 # ============================================================
@@ -16,190 +15,145 @@ from collections import Counter
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-DATA_PATH = (
-    ROOT_DIR
-    / "data"
-    / "processed"
-    / "screensync_content_dataset.csv"
-)
+DATA_DIR = ROOT_DIR / "data" / "processed"
 
-FEATURES_PATH = (
-    ROOT_DIR
-    / "data"
-    / "processed"
-    / "screensync_content_features.csv"
-)
+MOVIES_PATH = DATA_DIR / "screensync_content_dataset.csv"
 
-MODEL_PATH = (
-    ROOT_DIR
-    / "models"
-    / "content_recommender.joblib"
-)
+FEATURES_PATH = DATA_DIR / "screensync_content_features.csv"
+
+MODEL_PATH = ROOT_DIR / "models" / "content_recommender.joblib"
 
 
 # ============================================================
-# TEXT PROCESSING SETTINGS
+# FEATURE WEIGHTS
+# ============================================================
+
+FEATURE_WEIGHTS = {
+    "genres": 0.15,
+    "keywords": 0.35,
+    "overview": 0.35,
+    "cast": 0.10,
+    "director": 0.05
+}
+
+
+# ============================================================
+# STOP WORDS
 # ============================================================
 
 STOP_WORDS = {
     "the", "a", "an", "and", "or", "but",
-    "of", "in", "on", "at", "to", "for",
-    "with", "from", "by", "is", "are",
-    "was", "were", "be", "been", "being",
-    "this", "that", "these", "those",
-    "it", "its", "as", "into", "their",
-    "his", "her", "he", "she", "they",
-    "them", "who", "what", "when", "where",
-    "which", "while", "after", "before",
-    "about", "through", "during", "over",
-    "under", "up", "down", "out", "off",
-    "not", "no", "so", "if", "then",
-    "than", "too", "very", "can", "could",
-    "would", "should", "will", "just",
-    "also", "one", "two", "three"
+    "is", "are", "was", "were", "be", "been",
+    "being", "to", "of", "in", "on", "at",
+    "for", "from", "with", "by", "about",
+    "into", "through", "after", "before",
+    "during", "over", "under", "between",
+    "he", "she", "they", "them", "his", "her",
+    "their", "it", "its", "this", "that",
+    "these", "those", "who", "which", "when",
+    "where", "what", "how", "while", "as",
+    "than", "then", "there", "here", "up",
+    "down", "out", "off", "not", "no", "so",
+    "can", "could", "would", "should", "will",
+    "may", "might", "must", "have", "has",
+    "had", "do", "does", "did", "done",
+    "get", "gets", "got", "one", "two",
+    "also", "just", "very", "much", "many"
 }
 
-TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
-
 
 # ============================================================
-# JSON / METADATA HELPERS
+# TEXT CLEANING
 # ============================================================
 
-def parse_json_column(value):
+def clean_text(value):
+    if value is None:
+        return ""
 
-    if pd.isna(value):
-        return []
+    if isinstance(value, float) and np.isnan(value):
+        return ""
 
-    if isinstance(value, list):
+    text = str(value).lower()
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    text = re.sub(r"\s+", " ", text)
+
+    return text.strip()
+
+
+def parse_structured_value(value):
+    if isinstance(value, (list, dict)):
         return value
 
-    try:
-        return json.loads(value)
+    if value is None:
+        return []
 
-    except (ValueError, TypeError):
+    if isinstance(value, float) and np.isnan(value):
+        return []
 
+    if not isinstance(value, str):
+        return []
+
+    value = value.strip()
+
+    if not value:
+        return []
+
+    for parser in (json.loads, ast.literal_eval):
         try:
-            return ast.literal_eval(value)
+            result = parser(value)
 
-        except (ValueError, SyntaxError):
-            return []
+            if isinstance(result, (list, dict)):
+                return result
+
+        except (ValueError, SyntaxError, TypeError):
+            continue
+
+    return []
 
 
 def extract_names(value, limit=None):
+    items = parse_structured_value(value)
 
-    items = parse_json_column(value)
+    if isinstance(items, dict):
+        items = [items]
 
     names = []
 
     for item in items:
-
         if isinstance(item, dict):
-
             name = item.get("name")
 
             if name:
                 names.append(str(name))
 
+        elif isinstance(item, str):
+            names.append(item)
+
     if limit is not None:
         names = names[:limit]
 
-    return names
+    return " ".join(names)
 
 
 def extract_director(value):
+    items = parse_structured_value(value)
 
-    crew = parse_json_column(value)
+    if isinstance(items, dict):
+        items = [items]
 
-    for person in crew:
+    directors = []
 
-        if not isinstance(person, dict):
+    for item in items:
+        if not isinstance(item, dict):
             continue
 
-        if person.get("job") == "Director":
-
-            return str(
-                person.get("name", "")
-            )
-
-    return ""
-
-
-def extract_top_cast(value, limit=5):
-
-    cast = parse_json_column(value)
-
-    names = []
-
-    for person in cast[:limit]:
-
-        if isinstance(person, dict):
-
-            name = person.get("name")
+        if item.get("job") == "Director":
+            name = item.get("name")
 
             if name:
-                names.append(str(name))
+                directors.append(str(name))
 
-    return names
-
-
-def safe_text(value):
-
-    if pd.isna(value):
-        return ""
-
-    return str(value)
-
-
-# ============================================================
-# BUILD MOVIE CONTENT
-# ============================================================
-
-def build_movie_content(row):
-
-    genres = extract_names(
-        row.get("genres", "")
-    )
-
-    keywords = extract_names(
-        row.get("keywords", "")
-    )
-
-    cast = extract_top_cast(
-        row.get("cast", ""),
-        limit=5
-    )
-
-    director = extract_director(
-        row.get("crew", "")
-    )
-
-    overview = safe_text(
-        row.get("overview", "")
-    )
-
-    tagline = safe_text(
-        row.get("tagline", "")
-    )
-
-    # Repeat important metadata to give it more weight.
-
-    content_parts = []
-
-    content_parts.extend(genres * 2)
-
-    content_parts.extend(keywords * 2)
-
-    content_parts.extend(cast)
-
-    if director:
-        content_parts.extend([director] * 2)
-
-    content_parts.append(overview)
-
-    content_parts.append(tagline)
-
-    return " ".join(content_parts)
+    return " ".join(dict.fromkeys(directors))
 
 
 # ============================================================
@@ -207,104 +161,77 @@ def build_movie_content(row):
 # ============================================================
 
 def tokenize(text):
-
-    text = str(text).lower()
-
-    tokens = TOKEN_PATTERN.findall(text)
+    words = clean_text(text).split()
 
     tokens = [
-        token
-        for token in tokens
-        if token not in STOP_WORDS
-        and len(token) > 1
+        word for word in words
+        if word not in STOP_WORDS and len(word) > 1
     ]
 
-    return tokens
+    bigrams = [
+        tokens[index] + "_" + tokens[index + 1]
+        for index in range(len(tokens) - 1)
+    ]
+
+    return tokens + bigrams
 
 
 # ============================================================
-# BUILD TF-IDF MATRIX
+# CUSTOM TF-IDF
 # ============================================================
 
-def build_tfidf_matrix(documents):
+def build_tfidf(documents):
 
-    print("\nBuilding TF-IDF vocabulary...")
+    tokenized_documents = [
+        tokenize(document)
+        for document in documents
+    ]
 
-    tokenized_documents = []
+    vocabulary = {}
 
-    document_frequency = Counter()
+    for tokens in tokenized_documents:
+        for token in tokens:
+            if token not in vocabulary:
+                vocabulary[token] = len(vocabulary)
 
-    for document in documents:
-
-        tokens = tokenize(document)
-
-        # Generate unigrams and bigrams.
-
-        features = list(tokens)
-
-        bigrams = [
-            tokens[i] + "_" + tokens[i + 1]
-            for i in range(len(tokens) - 1)
-        ]
-
-        features.extend(bigrams)
-
-        tokenized_documents.append(features)
-
-        document_frequency.update(
-            set(features)
-        )
-
-    vocabulary = {
-        word: index
-        for index, word in enumerate(
-            sorted(document_frequency.keys())
-        )
-    }
-
-    total_documents = len(documents)
-
-    total_features = len(vocabulary)
-
-    print("Vocabulary size:", total_features)
-
-    print("\nCreating TF-IDF matrix...")
+    document_count = len(documents)
+    vocabulary_size = len(vocabulary)
 
     matrix = np.zeros(
-        (total_documents, total_features),
+        (document_count, vocabulary_size),
         dtype=np.float32
     )
 
-    for document_index, tokens in enumerate(
-        tokenized_documents
-    ):
+    document_frequency = np.zeros(
+        vocabulary_size,
+        dtype=np.float32
+    )
 
-        term_counts = Counter(tokens)
+    for row, tokens in enumerate(tokenized_documents):
 
-        total_terms = len(tokens)
+        counts = {}
 
-        if total_terms == 0:
-            continue
+        for token in tokens:
+            index = vocabulary[token]
+            counts[index] = counts.get(index, 0) + 1
 
-        for word, count in term_counts.items():
+        for index, count in counts.items():
 
-            word_index = vocabulary[word]
+            matrix[row, index] = 1 + np.log(count)
 
-            tf = count / total_terms
+            document_frequency[index] += 1
 
-            df = document_frequency[word]
+    if vocabulary_size == 0:
+        return matrix, vocabulary
 
-            idf = np.log(
-                (1 + total_documents)
-                / (1 + df)
-            ) + 1
+    idf = (
+        np.log(
+            (1 + document_count) /
+            (1 + document_frequency)
+        ) + 1
+    )
 
-            matrix[
-                document_index,
-                word_index
-            ] = tf * idf
-
-    # L2 normalization.
+    matrix *= idf
 
     norms = np.linalg.norm(
         matrix,
@@ -314,92 +241,53 @@ def build_tfidf_matrix(documents):
 
     norms[norms == 0] = 1
 
-    matrix = matrix / norms
+    matrix /= norms
 
     return matrix, vocabulary
 
 
 # ============================================================
-# CALCULATE COSINE SIMILARITY
+# COSINE SIMILARITY
 # ============================================================
 
-def calculate_similarity(tfidf_matrix):
+def calculate_similarity(matrix):
 
-    print("\nCalculating cosine similarity...")
+    similarity = matrix @ matrix.T
 
-    similarity_matrix = (
-        tfidf_matrix @ tfidf_matrix.T
-    )
-
-    similarity_matrix = np.clip(
-        similarity_matrix,
+    return np.clip(
+        similarity,
         0,
         1
     )
 
-    return similarity_matrix.astype(
-        np.float32
-    )
-
 
 # ============================================================
-# MAIN TRAINING FUNCTION
+# LOAD CORRECT DATASET
 # ============================================================
 
-def main():
+def load_dataset():
 
-    print("=" * 60)
-
-    print("ScreenSync Content-Based Recommendation Model")
-
-    print("=" * 60)
-
-    # --------------------------------------------------------
-    # Check dataset
-    # --------------------------------------------------------
-
-    if not DATA_PATH.exists():
-
+    if not MOVIES_PATH.exists():
         raise FileNotFoundError(
-            f"Content dataset not found: {DATA_PATH}"
+            f"Dataset not found: {MOVIES_PATH}"
         )
 
-    print("\nLoading content dataset...")
+    print("\nLoading movie dataset...")
 
-    df = pd.read_csv(DATA_PATH)
+    df = pd.read_csv(MOVIES_PATH)
 
     print("Movies loaded:", len(df))
 
-    # --------------------------------------------------------
-    # Validate required columns
-    # --------------------------------------------------------
-
     required_columns = [
         "movieId",
-        "movielens_title",
-        "genres",
-        "keywords",
-        "cast",
-        "crew",
-        "overview",
-        "tagline"
+        "movielens_title"
     ]
 
-    missing_columns = [
-        column
-        for column in required_columns
-        if column not in df.columns
-    ]
-
-    if missing_columns:
-
-        raise ValueError(
-            f"Missing required columns: {missing_columns}"
-        )
-
-    # --------------------------------------------------------
-    # Remove invalid and duplicate movies
-    # --------------------------------------------------------
+    for column in required_columns:
+        if column not in df.columns:
+            raise ValueError(
+                f"Required column missing: {column}"
+            )
 
     df = df.dropna(
         subset=["movieId", "movielens_title"]
@@ -417,147 +305,227 @@ def main():
     df["movieId"] = df["movieId"].astype(int)
 
     df = df.drop_duplicates(
-        subset=["movieId"]
-    ).reset_index(drop=True)
+        subset=["movieId"],
+        keep="first"
+    )
+
+    df = df.reset_index(drop=True)
 
     print("Valid unique movies:", len(df))
 
-    # --------------------------------------------------------
-    # Build content documents
-    # --------------------------------------------------------
+    return df
 
-    print("\nBuilding movie content documents...")
 
-    df["content"] = df.apply(
-        build_movie_content,
-        axis=1
+# ============================================================
+# PREPARE FEATURES
+# ============================================================
+
+def prepare_features(df):
+
+    print("\nPreparing separate movie features...")
+
+    features = pd.DataFrame()
+
+    features["movieId"] = df["movieId"]
+
+    features["movielens_title"] = (
+        df["movielens_title"].fillna("").astype(str)
     )
 
-    # Save content features for inspection.
-
-    FEATURES_PATH.parent.mkdir(
-        parents=True,
-        exist_ok=True
+    # Use MovieLens genres as the primary genre source.
+    genre_column = (
+        "movielens_genres"
+        if "movielens_genres" in df.columns
+        else "genres"
     )
 
-    df[
-        ["movieId", "movielens_title", "content"]
-    ].to_csv(
+    features["genres"] = (
+        df[genre_column].fillna("").astype(str)
+    )
+
+    # Keywords
+    if "keywords" in df.columns:
+        features["keywords"] = df["keywords"].apply(
+            extract_names
+        )
+    else:
+        features["keywords"] = ""
+
+    # Movie overview
+    if "overview" in df.columns:
+        features["overview"] = (
+            df["overview"].fillna("").astype(str)
+        )
+    else:
+        features["overview"] = ""
+
+    # Cast
+    if "cast" in df.columns:
+        features["cast"] = df["cast"].apply(
+            lambda value: extract_names(value, limit=5)
+        )
+    else:
+        features["cast"] = ""
+
+    # Director from crew
+    if "crew" in df.columns:
+        features["director"] = df["crew"].apply(
+            extract_director
+        )
+
+    elif "director" in df.columns:
+        features["director"] = df["director"].apply(
+            extract_names
+        )
+
+    else:
+        features["director"] = ""
+
+    features.to_csv(
         FEATURES_PATH,
         index=False
     )
 
-    print(
-        "Content features saved:",
-        FEATURES_PATH
+    print("Feature data saved:", FEATURES_PATH)
+
+    return features
+
+
+# ============================================================
+# BUILD WEIGHTED SIMILARITY MATRIX
+# ============================================================
+
+def build_content_model(features):
+
+    print("\nBuilding weighted content similarity...")
+
+    movie_count = len(features)
+
+    final_similarity = np.zeros(
+        (movie_count, movie_count),
+        dtype=np.float32
     )
 
-    # --------------------------------------------------------
-    # TF-IDF
-    # --------------------------------------------------------
+    for feature_name, weight in FEATURE_WEIGHTS.items():
 
-    documents = df["content"].tolist()
+        print(f"\n{feature_name}: {weight * 100:.0f}%")
 
-    tfidf_matrix, vocabulary = build_tfidf_matrix(
-        documents
+        documents = (
+            features[feature_name]
+            .fillna("")
+            .tolist()
+        )
+
+        tfidf_matrix, vocabulary = build_tfidf(
+            documents
+        )
+
+        print("Vocabulary size:", len(vocabulary))
+
+        similarity = calculate_similarity(
+            tfidf_matrix
+        )
+
+        final_similarity += similarity * weight
+
+        del tfidf_matrix
+        del similarity
+
+    final_similarity = np.clip(
+        final_similarity,
+        0,
+        1
     )
 
-    print(
-        "TF-IDF matrix shape:",
-        tfidf_matrix.shape
+    np.fill_diagonal(
+        final_similarity,
+        0
     )
 
-    # --------------------------------------------------------
-    # Similarity
-    # --------------------------------------------------------
+    return final_similarity
 
-    similarity_matrix = calculate_similarity(
-        tfidf_matrix
-    )
 
-    print(
-        "Similarity matrix shape:",
-        similarity_matrix.shape
-    )
+# ============================================================
+# SAVE MODEL
+# ============================================================
 
-    # --------------------------------------------------------
-    # SAVE COMPACT MODEL
-    # --------------------------------------------------------
+def save_model(features, similarity_matrix):
+
+    print("\nSaving content recommendation model...")
+
+    model = {
+        "movie_ids": features["movieId"].to_numpy(),
+        "movie_titles": features["movielens_title"].to_numpy(),
+        "similarity_matrix": similarity_matrix
+    }
 
     MODEL_PATH.parent.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    # Only save components required for inference.
-    # TF-IDF matrix and vocabulary are not needed
-    # after the similarity matrix has been calculated.
-
-    model_data = {
-
-        "movie_ids": df["movieId"].tolist(),
-
-        "movie_titles": df[
-            "movielens_title"
-        ].tolist(),
-
-        "similarity_matrix": similarity_matrix
-
-    }
-
-    print("\nSaving compact content model...")
-
     joblib.dump(
-        model_data,
+        model,
         MODEL_PATH,
         compress=3
     )
 
-    # --------------------------------------------------------
-    # TRAINING SUMMARY
-    # --------------------------------------------------------
-
-    model_size_mb = (
-        MODEL_PATH.stat().st_size / (1024 * 1024)
+    model_size = (
+        MODEL_PATH.stat().st_size /
+        (1024 * 1024)
     )
 
-    print("\n" + "=" * 60)
+    print("\n" + "=" * 65)
+    print("CONTENT MODEL TRAINING COMPLETED")
+    print("=" * 65)
 
-    print("CONTENT MODEL TRAINING COMPLETED!")
+    print("Movies processed:", len(features))
 
-    print("=" * 60)
-
-    print("Movies processed:", len(df))
-
-    print("TF-IDF features:", len(vocabulary))
-
-    print(
-        "Similarity matrix:",
-        similarity_matrix.shape
-    )
-
-    print(
-        "Saved model size:",
-        round(model_size_mb, 2),
-        "MB"
-    )
+    print(f"Model size: {model_size:.2f} MB")
 
     print("Model path:", MODEL_PATH)
 
     print("\nSaved model keys:")
 
-    for key in model_data:
+    for key in model:
         print("-", key)
 
-    print("\nTF-IDF matrix and vocabulary were not saved.")
+    print("\nFeature weights:")
 
-    print("ScreenSync compact content model is ready!")
+    for feature, weight in FEATURE_WEIGHTS.items():
+        print(f"{feature}: {weight * 100:.0f}%")
+
+    print("\nScreenSync content model is ready!")
 
 
 # ============================================================
-# EXECUTION
+# MAIN
 # ============================================================
+
+def main():
+
+    print("=" * 65)
+    print("SCREENSYNC WEIGHTED CONTENT RECOMMENDER")
+    print("=" * 65)
+
+    df = load_dataset()
+
+    features = prepare_features(df)
+
+    similarity_matrix = build_content_model(
+        features
+    )
+
+    print(
+        "\nFinal similarity matrix:",
+        similarity_matrix.shape
+    )
+
+    save_model(
+        features,
+        similarity_matrix
+    )
+
 
 if __name__ == "__main__":
-
     main()

@@ -10,7 +10,6 @@ import streamlit as st
 # =====================================================
 
 ROOT_DIR = Path(__file__).resolve().parent
-
 sys.path.insert(0, str(ROOT_DIR / "src"))
 
 from streamlit_recommender import ScreenSyncRecommender
@@ -72,7 +71,7 @@ html, body, [class*="css"] {
 .hero h1 {
     font-size: 44px;
     font-weight: 800;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
     color: white;
 }
 
@@ -87,19 +86,6 @@ html, body, [class*="css"] {
     margin-top: 20px;
     margin-bottom: 18px;
     color: #ffffff;
-}
-
-.movie-card {
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 16px;
-    padding: 15px;
-    margin-bottom: 20px;
-}
-
-.score {
-    color: #e5b7ff;
-    font-weight: 700;
 }
 
 div[data-testid="stSidebar"] {
@@ -159,35 +145,41 @@ except Exception as error:
 
 def display_poster(poster_url):
 
-    if isinstance(poster_url, str) and poster_url.startswith("https://"):
-        st.image(poster_url, use_container_width=True)
+    if (
+        isinstance(poster_url, str)
+        and poster_url.startswith("https://")
+    ):
+
+        st.image(
+            poster_url,
+            use_container_width=True
+        )
 
     else:
-        st.markdown(
-            """
-            <div style="
-                height: 250px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: #24243e;
-                border-radius: 12px;
-                color: #aaa;
-            ">
-                Poster unavailable
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+
+        st.markdown("""
+        <div style="
+            height:250px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:#24243e;
+            border-radius:12px;
+            color:#aaa;
+            text-align:center;
+        ">
+            🎬 Poster unavailable
+        </div>
+        """, unsafe_allow_html=True)
 
 
 # =====================================================
-# HELPER: RECOMMENDATION CARDS
+# HELPER: DISPLAY MOVIE CARDS
 # =====================================================
 
 def display_recommendation_cards(data, columns_per_row=5):
 
-    if data.empty:
+    if data is None or data.empty:
         st.warning("No movies available.")
         return
 
@@ -201,61 +193,57 @@ def display_recommendation_cards(data, columns_per_row=5):
 
             with column:
 
-                display_poster(movie.get("poster_url"))
+                with st.container(border=True):
 
-                st.markdown(
-                    f"**{movie['title']}**"
-                )
+                    display_poster(movie.get("poster_url"))
 
-                st.caption(str(movie.get("genres", "")))
+                    st.markdown(f"**{movie['title']}**")
 
-                if "predicted_rating" in movie.index:
+                    st.caption(str(movie.get("genres", "")))
 
-                    st.markdown(
-                        f"⭐ Predicted rating: "
-                        f"**{movie['predicted_rating']:.2f}/5**"
-                    )
+                    if "predicted_rating" in movie.index:
 
-                    st.markdown(
-                        f"Hybrid score: "
-                        f"**{movie['hybrid_score']:.4f}**"
-                    )
+                        st.markdown(
+                            f"⭐ Predicted rating: "
+                            f"**{movie['predicted_rating']:.2f}/5**"
+                        )
 
-                    st.caption(
-                        f"CF: {movie['collaborative_score']:.4f} "
-                        f"| CB: {movie['content_score']:.4f}"
-                    )
+                        st.markdown(
+                            f"✨ Hybrid score: "
+                            f"**{movie['hybrid_score']:.4f}**"
+                        )
 
-                elif "similarity" in movie.index:
+                        st.caption(
+                            f"CF: {movie['collaborative_score']:.4f} "
+                            f"| CB: {movie['content_score']:.4f}"
+                        )
 
-                    st.markdown(
-                        f"Similarity: "
-                        f"**{movie['similarity']:.4f}**"
-                    )
+                    elif "similarity" in movie.index:
+
+                        st.markdown(
+                            f"🔗 Similarity: **{movie['similarity']:.4f}**"
+                        )
 
 
 # =====================================================
 # HEADER
 # =====================================================
 
-st.markdown("""
+st.html("""
 <div class="hero">
-
     <h1>🎬 ScreenSync</h1>
-
     <p>Your taste. Your movies. Your AI-powered recommendations.</p>
-
     <p>
         Discover movies you'll love with intelligent hybrid
         recommendation technology.
     </p>
-
 </div>
-""", unsafe_allow_html=True)
+""")
 
 
 # =====================================================
 # SIDEBAR
+# IMPORTANT: DEFINE PAGE BEFORE USING IT
 # =====================================================
 
 st.sidebar.title("🎥 ScreenSync")
@@ -269,7 +257,8 @@ page = st.sidebar.radio(
         "Find Similar Movies",
         "Movie Explorer",
         "About ScreenSync"
-    ]
+    ],
+    key="navigation_page"
 )
 
 st.sidebar.divider()
@@ -307,7 +296,6 @@ if page == "For You":
     col1, col2 = st.columns(2)
 
     with col1:
-
         user_id = st.number_input(
             "MovieLens User ID",
             min_value=1,
@@ -317,17 +305,13 @@ if page == "For You":
         )
 
     with col2:
-
         top_n = st.select_slider(
             "Number of recommendations",
             options=[5, 10, 15, 20],
             value=10
         )
 
-    if st.button(
-        "✨ Generate My Recommendations",
-        use_container_width=True
-    ):
+    if st.button("✨ Generate My Recommendations", use_container_width=True):
 
         try:
 
@@ -341,23 +325,19 @@ if page == "For You":
             st.session_state["active_top_n"] = int(top_n)
 
         except Exception as error:
-
-            st.error(str(error))
+            st.error(f"Recommendation error: {error}")
 
     recommendations = st.session_state.get("recommendations")
 
     if recommendations is not None:
 
-        if st.session_state.get("active_user") != int(user_id):
+        if (
+            st.session_state.get("active_user") != int(user_id)
+            or st.session_state.get("active_top_n") != int(top_n)
+        ):
 
             st.info(
-                "Click Generate My Recommendations to load this user's results."
-            )
-
-        elif st.session_state.get("active_top_n") != int(top_n):
-
-            st.info(
-                "Click Generate My Recommendations to update the number of results."
+                "Click Generate My Recommendations to update your results."
             )
 
         else:
@@ -368,27 +348,21 @@ if page == "For You":
 
             col1, col2, col3 = st.columns(3)
 
-            with col1:
-                st.metric(
-                    "Movies Recommended",
-                    len(recommendations)
-                )
+            col1.metric(
+                "Movies Recommended",
+                len(recommendations)
+            )
 
-            with col2:
-                st.metric(
-                    "Average Predicted Rating",
-                    f"{recommendations['predicted_rating'].mean():.2f}/5"
-                )
+            col2.metric(
+                "Average Predicted Rating",
+                f"{recommendations['predicted_rating'].mean():.2f}/5"
+            )
 
-            with col3:
-                st.metric(
-                    "Hybrid Model",
-                    "70:30"
-                )
+            col3.metric("Hybrid Model", "70:30")
 
             st.divider()
 
-            st.subheader("Your Recommended Movies")
+            st.subheader("🍿 Your Recommended Movies")
 
             display_recommendation_cards(
                 recommendations,
@@ -411,9 +385,7 @@ elif page == "Find Similar Movies":
         "Choose a movie and discover other movies with similar content."
     )
 
-    movie_options = recommender.movies.sort_values(
-        "movielens_title"
-    )
+    movie_options = recommender.movies.sort_values("movielens_title")
 
     selected_title = st.selectbox(
         "Choose a movie",
@@ -424,18 +396,20 @@ elif page == "Find Similar Movies":
         movie_options["movielens_title"] == selected_title
     ].iloc[0]
 
-    if st.button(
-        "🔍 Find Similar Movies",
-        use_container_width=True
-    ):
+    if st.button("🔍 Find Similar Movies", use_container_width=True):
 
-        similar = recommender.get_similar_movies(
-            int(selected_movie["movieId"]),
-            10
-        )
+        try:
 
-        st.session_state["similar_movies"] = similar
-        st.session_state["similar_source"] = selected_title
+            similar = recommender.get_similar_movies(
+                int(selected_movie["movieId"]),
+                10
+            )
+
+            st.session_state["similar_movies"] = similar
+            st.session_state["similar_source"] = selected_title
+
+        except Exception as error:
+            st.error(f"Similar movie error: {error}")
 
     similar = st.session_state.get("similar_movies")
 
@@ -453,9 +427,7 @@ elif page == "Find Similar Movies":
 
         else:
 
-            st.success(
-                f"Movies similar to {selected_title}"
-            )
+            st.success(f"Movies similar to {selected_title}")
 
             st.caption(
                 "Similarity scores represent cosine similarity, "
@@ -480,7 +452,7 @@ elif page == "Movie Explorer":
     )
 
     st.write(
-        "Search the MovieLens movie collection."
+        "Search the MovieLens movie collection and explore movie posters."
     )
 
     search = st.text_input(
@@ -514,26 +486,23 @@ elif page == "Movie Explorer":
 
                 columns = st.columns(5)
 
-                for column, (_, movie) in zip(
-                    columns,
-                    row_data.iterrows()
-                ):
+                for column, (_, movie) in zip(columns, row_data.iterrows()):
 
                     with column:
 
-                        movie_id = int(movie["movieId"])
+                        with st.container(border=True):
 
-                        poster_url = recommender.poster_lookup.get(
-                            movie_id
-                        )
+                            movie_id = int(movie["movieId"])
 
-                        display_poster(poster_url)
+                            poster_url = recommender.poster_lookup.get(
+                                movie_id
+                            )
 
-                        st.markdown(
-                            f"**{movie['title']}**"
-                        )
+                            display_poster(poster_url)
 
-                        st.caption(str(movie["genres"]))
+                            st.markdown(f"**{movie['title']}**")
+
+                            st.caption(str(movie["genres"]))
 
     else:
 
@@ -554,7 +523,7 @@ elif page == "About ScreenSync":
     st.write("""
     ScreenSync is an AI-powered hybrid movie recommendation system.
 
-    It combines collaborative filtering and content-based filtering
+    It combines Collaborative Filtering and Content-Based Filtering
     to generate personalized movie recommendations.
 
     The application uses historical user ratings and movie metadata
@@ -611,41 +580,17 @@ elif page == "About ScreenSync":
 
     col1, col2 = st.columns(2)
 
-    col1.metric(
-        "Collaborative Filtering",
-        "70%"
-    )
-
-    col2.metric(
-        "Content-Based Filtering",
-        "30%"
-    )
+    col1.metric("Collaborative Filtering", "70%")
+    col2.metric("Content-Based Filtering", "30%")
 
     st.divider()
 
-    st.subheader("Final Model Evaluation")
+    st.subheader("Model Evaluation")
 
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Precision@10",
-        "9.80%"
-    )
-
-    col2.metric(
-        "Recall@10",
-        "6.02%"
-    )
-
-    col3.metric(
-        "Hit Rate@10",
-        "53.00%"
-    )
-
-    st.caption(
-        "Evaluation on a reproducible sample of 300 users "
-        "from the held-out test dataset. These metrics are "
-        "offline evaluation results, not live user feedback."
+    st.info(
+        "Run the latest evaluation script to obtain current "
+        "test metrics. The results depend on the model and "
+        "evaluation dataset version."
     )
 
     st.divider()
@@ -655,7 +600,7 @@ elif page == "About ScreenSync":
     st.markdown("""
     **Datasets**
     - MovieLens 1M
-    - TMDB 5000 Movies
+    - TMDB movie metadata
 
     **Technology**
     - Python
@@ -671,7 +616,8 @@ elif page == "About ScreenSync":
     st.divider()
 
     st.caption(
-        "This product uses the TMDB API but is not endorsed or certified by TMDB."
+        "This product uses the TMDB API but is not endorsed "
+        "or certified by TMDB."
     )
 
 
@@ -681,17 +627,14 @@ elif page == "About ScreenSync":
 
 st.divider()
 
-st.markdown(
-    """
-    <div style="
-        text-align: center;
-        color: #aaa;
-        padding: 15px;
-    ">
-        🎬 ScreenSync | AI-Powered Hybrid Movie Recommendation System
-        <br>
-        Built with Python, Machine Learning and Streamlit
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div style="
+    text-align:center;
+    color:#aaa;
+    padding:15px;
+">
+    🎬 ScreenSync | AI-Powered Hybrid Movie Recommendation System
+    <br>
+    Built with Python, Machine Learning and Streamlit
+</div>
+""", unsafe_allow_html=True)
