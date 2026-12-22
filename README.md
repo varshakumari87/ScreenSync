@@ -2,7 +2,9 @@
 ### AI-Powered Hybrid Movie Recommendation System
 
 <p align="center">
-  <strong>Discover movies you'll love with intelligent recommendations.</strong>
+  <strong>Your taste. Your movies. Your AI-powered recommendations.</strong>
+  <br/>
+  Discover movies you'll love with intelligent hybrid recommendation technology.
 </p>
 
 <p align="center">
@@ -15,41 +17,87 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/varshakumari87/ScreenSync">GitHub Repository</a>
+  <a href="https://github.com/varshakumari87/ScreenSync">
+    <strong>View on GitHub</strong>
+  </a>
 </p>
 
 ---
 
-## ✨ Overview
+## 📌 Overview
 
-**ScreenSync** is an AI-powered movie recommendation system that combines **Collaborative Filtering** and **Content-Based Filtering** to generate personalized movie recommendations.
+**ScreenSync** is an AI-powered hybrid movie recommendation system that combines Collaborative Filtering and Content-Based Filtering to generate personalized movie recommendations.
 
-Instead of relying on a single recommendation technique, ScreenSync uses a hybrid approach to understand user rating patterns and movie characteristics.
+The system learns from historical user ratings and movie characteristics to suggest movies that users may enjoy.
 
-The goal is to make movie discovery smarter, more personalized, and more enjoyable.
+Unlike traditional recommendation systems that rely on a single approach, ScreenSync combines two recommendation techniques to provide a more comprehensive movie discovery experience.
 
-## 🚀 Key Features
+### 🎯 Project Objectives
+
+- Build an intelligent movie recommendation system.
+- Understand user preferences through historical ratings.
+- Discover similar movies using movie metadata.
+- Combine multiple recommendation techniques.
+- Evaluate recommendation performance using machine learning metrics.
+- Develop an interactive movie discovery application.
+
+---
+
+## ✨ Key Features
 
 | Feature | Description |
 |---|---|
-| 🎯 Personalized Recommendations | Suggests movies based on user rating patterns. |
-| 🤝 Collaborative Filtering | Uses matrix factorization to learn user and movie preferences. |
-| 🎥 Content-Based Recommendations | Finds movies with similar characteristics using TF-IDF and cosine similarity. |
-| 🧠 Hybrid Recommendation Engine | Combines collaborative and content-based recommendation scores. |
-| 🔍 Find Similar Movies | Discovers movies similar to a selected title. |
-| 🍿 Movie Explorer | Browse movies and explore their information. |
+| 🎯 Personalized Recommendations | Recommends movies based on user rating patterns. |
+| 🤝 Collaborative Filtering | Learns user and movie preferences using Matrix Factorization. |
+| 🎥 Content-Based Filtering | Finds similar movies using TF-IDF and Cosine Similarity. |
+| 🧠 Hybrid Recommendation | Combines collaborative and content-based recommendation scores. |
+| 🔍 Find Similar Movies | Discovers movies similar to a selected movie. |
+| 🍿 Movie Explorer | Search and explore movies from the dataset. |
 | 🖼️ Movie Posters | Displays movie posters using TMDB data. |
-| 📊 Model Evaluation | Evaluates recommendation quality using standard ML metrics. |
+| 📊 Model Evaluation | Evaluates recommendation quality using standard metrics. |
+| 🎨 Interactive UI | Provides an interactive Streamlit movie discovery interface. |
 
-## 🧠 How the Recommendation System Works
+---
 
-ScreenSync combines three recommendation approaches.
+## 📸 Application Screenshots
+
+Explore the ScreenSync application.
+
+### 🏠 1. Personalized Movie Discovery
+
+![ScreenSync Home](docs/screenshots/home.png)
+
+### ⭐ 2. Personalized Recommendations
+
+![ScreenSync Recommendations](docs/screenshots/recommendations.png)
+
+### 🎞️ 3. Find Similar Movies
+
+![ScreenSync Similar Movies](docs/screenshots/similar-movies.png)
+
+### 🔍 4. Movie Explorer
+
+![ScreenSync Movie Explorer](docs/screenshots/movie-explorer.png)
+
+### 🧠 5. About ScreenSync
+
+![ScreenSync About](docs/screenshots/about.png)
+
+---
+
+## 🧠 Recommendation System Architecture
+
+ScreenSync combines three stages:
+
+1. Collaborative Filtering
+2. Content-Based Filtering
+3. Hybrid Recommendation
 
 ### 1. Collaborative Filtering
 
 Collaborative Filtering learns from user-item rating patterns.
 
-The project uses **Matrix Factorization** with user and movie latent factors, along with user and movie biases.
+The project uses **Biased Matrix Factorization** to learn latent representations of users and movies.
 
 Predicted rating:
 
@@ -59,28 +107,31 @@ Predicted rating:
 
 Where:
 
-- \(\hat r_{ui}\): Predicted rating for user \(u\) and movie \(i\)
-- \(\mu\): Global average rating
-- \(b_u\): User bias
-- \(b_i\): Movie bias
-- \(P_u\): User latent factor vector
-- \(Q_i\): Movie latent factor vector
+- \(\hat r_{ui}\): Predicted rating for user \(u\) and movie \(i\).
+- \(\mu\): Global average rating.
+- \(b_u\): User bias.
+- \(b_i\): Movie bias.
+- \(P_u\): User latent factor vector.
+- \(Q_i\): Movie latent factor vector.
 
 ### 2. Content-Based Filtering
 
 Content-Based Filtering recommends movies based on their characteristics.
 
-The system uses:
+The project uses:
 
-- Movie metadata and textual features
+- Movie genres
+- Keywords
+- Cast and director information
+- Movie descriptions and metadata
 - TF-IDF feature representation
 - Cosine similarity
 
-It identifies movies with similar content and characteristics.
+Cosine similarity measures how closely two movie feature vectors are related.
 
 ### 3. Hybrid Recommendation
 
-The hybrid engine combines the outputs of both recommendation approaches.
+The hybrid recommendation engine combines both approaches.
 
 \[
 HybridScore = \alpha(CFScore) + (1-\alpha)(ContentScore)
@@ -88,62 +139,82 @@ HybridScore = \alpha(CFScore) + (1-\alpha)(ContentScore)
 
 Where:
 
-- CFScore: Collaborative Filtering score
-- ContentScore: Content-Based Filtering score
-- \(\alpha\): Weight assigned to Collaborative Filtering
+- CFScore: Collaborative Filtering score.
+- ContentScore: Content-Based Filtering score.
+- \(\alpha\): Weight assigned to Collaborative Filtering.
 
-The project evaluates different combinations of recommendation weights to identify a suitable configuration.
+The project evaluated different weight combinations and selected **70% Collaborative Filtering and 30% Content-Based Filtering** based on validation comparisons.
+
+### 🔄 Recommendation Workflow
+
+```text
+             USER
+               |
+               v
+       MovieLens User ID
+               |
+               v
+      Recommendation Engine
+               |
+        +------+------+
+        |             |
+        v             v
+  Collaborative   Content-Based
+   Filtering       Filtering
+        |             |
+        v             v
+ Matrix            TF-IDF
+ Factorization     Features
+        |             |
+        v             v
+ Predicted         Cosine
+ Ratings           Similarity
+        |             |
+        +------+------+
+               |
+               v
+         Hybrid Scoring
+               |
+               v
+      Personalized Movies
+               |
+               v
+        RECOMMENDATIONS
+```
+
+---
 
 ## 🏗️ System Architecture
 
-```text
-              USER
-                |
-                v
-        Movie Recommendation App
-                |
-                v
-        Recommendation Engine
-                |
-        +-------+-------+
-        |               |
-        v               v
- Collaborative      Content-Based
-  Filtering          Filtering
-        |               |
-        v               v
- Matrix              TF-IDF
- Factorization       Features
-        |               |
-        v               v
- User-Movie         Cosine
- Rating Patterns    Similarity
-        |               |
-        +-------+-------+
-                |
-                v
-        Hybrid Scoring
-                |
-                v
-     Personalized Recommendations
-                |
-                v
-          MOVIE RESULTS
-```
+| Component | Responsibility |
+|---|---|
+| Data Processing | Loads and prepares movie and rating datasets. |
+| Collaborative Model | Learns user and movie latent factors. |
+| Content Model | Generates movie feature representations and similarity scores. |
+| Hybrid Engine | Combines recommendation scores. |
+| Streamlit Application | Provides interactive recommendation features. |
+| React Frontend | Provides an additional frontend interface. |
+| FastAPI Backend | Provides the backend API implementation. |
+| TMDB Integration | Retrieves movie posters and metadata. |
+
+---
 
 ## 🛠️ Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Programming | Python |
+| Programming Language | Python |
 | Data Processing | Pandas, NumPy |
-| Machine Learning | Matrix Factorization, TF-IDF, Cosine Similarity |
+| Machine Learning | Matrix Factorization, TF-IDF |
+| Similarity | Cosine Similarity |
 | Model Storage | Joblib |
 | Main Application | Streamlit |
 | Frontend | React, Vite |
-| Backend API | FastAPI |
+| Backend | FastAPI |
 | Movie Metadata | TMDB API |
 | Dataset | MovieLens 1M |
+
+---
 
 ## 📂 Project Structure
 
@@ -173,6 +244,20 @@ ScreenSync/
 │   │           └── movies.dat
 │   │
 │   └── processed/
+│       ├── final_hybrid_evaluation.csv
+│       ├── hybrid_validation_comparison.csv
+│       ├── hybrid_weight_comparison.csv
+│       ├── movie_posters.csv
+│       ├── ratings_train_final.csv
+│       └── screensync_content_dataset.csv
+│
+├── docs/
+│   └── screenshots/
+│       ├── home.png
+│       ├── recommendations.png
+│       ├── similar-movies.png
+│       ├── movie-explorer.png
+│       └── about.png
 │
 ├── models/
 │   ├── collaborative_recommender.joblib
@@ -201,32 +286,66 @@ ScreenSync/
 │
 ├── .env.example
 ├── .gitignore
+├── README.md
 ├── requirements.txt
-├── streamlit_app.py
-└── README.md
+└── streamlit_app.py
 ```
+
+---
 
 ## 📊 Dataset Information
 
-### MovieLens 1M
+### MovieLens 1M Dataset
 
-The project uses the MovieLens 1M dataset for collaborative filtering.
+ScreenSync uses the MovieLens 1M dataset for collaborative filtering.
 
 | Dataset Information | Value |
 |---|---:|
-| User ratings | 1,000,209 |
+| Total Ratings | 1,000,209 |
 | Users | 6,040 |
 | Movies | 3,883 |
-| Rating scale | 1–5 |
+| Rating Scale | 1–5 |
 
 Dataset: [MovieLens 1M](https://grouplens.org/datasets/movielens/1m/)
 
 ### TMDB
 
-TMDB metadata and API services are used for movie information and poster retrieval.
+TMDB API services are used to retrieve movie poster information and metadata.
 
 - [TMDB Website](https://www.themoviedb.org/)
 - [TMDB API Documentation](https://developer.themoviedb.org/docs)
+
+---
+
+## 📈 Model Evaluation
+
+ScreenSync includes evaluation scripts for comparing recommendation approaches.
+
+| Metric | Description |
+|---|---|
+| Precision@K | Measures the proportion of recommended movies that are relevant. |
+| Recall@K | Measures how many relevant movies are retrieved. |
+| Hit Rate | Measures whether at least one relevant movie appears in the recommendations. |
+| RMSE | Measures rating prediction error. |
+| MAE | Measures average absolute prediction error. |
+
+### Hybrid Weight Comparison
+
+The project evaluated different collaborative and content-based weight combinations.
+
+| CF Weight | Content Weight | Precision@10 | Recall@10 | Hit Rate |
+|---:|---:|---:|---:|---:|
+| 100% | 0% | 0.0432 | 0.0323 | 0.2872 |
+| 90% | 10% | 0.0568 | 0.0409 | 0.3818 |
+| **70%** | **30%** | **0.0669** | **0.0538** | **0.3986** |
+| 50% | 50% | 0.0645 | 0.0434 | 0.3682 |
+| 30% | 70% | 0.0534 | 0.0383 | 0.3243 |
+
+The 70:30 combination performed best among the tested configurations in this validation comparison.
+
+**Note:** These are validation results, not the final test-set results. Rerun the final evaluation scripts to reproduce current test metrics after model updates.
+
+---
 
 ## ⚙️ Installation and Setup
 
@@ -236,46 +355,48 @@ TMDB metadata and API services are used for movie information and poster retriev
 - Git
 - Node.js and npm (for the React frontend)
 
-### 1. Clone the Repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/varshakumari87/ScreenSync.git
 cd ScreenSync
 ```
 
-### 2. Create a Virtual Environment
+### Step 2: Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate on Windows:
+Activate it on Windows:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Python Dependencies
+### Step 3: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure TMDB API
+### Step 4: Configure TMDB API
 
 Create a `.env` file in the project root.
 
-Copy the contents of `.env.example` and add your TMDB API Read Access Token:
+Copy the contents of `.env.example` and add your TMDB API Read Access Token.
 
 ```env
 TMDB_API_READ_ACCESS_TOKEN=your_tmdb_read_access_token_here
 ```
 
-Get your credentials from [TMDB API Settings](https://www.themoviedb.org/settings/api).
+Get your API credentials from:
 
-**Important:** Never commit your `.env` file or expose your API token publicly.
+[TMDB API Settings](https://www.themoviedb.org/settings/api)
 
-### 5. Run the Streamlit Application
+**Security:** Never upload your `.env` file or expose your API token publicly.
+
+### Step 5: Run the Streamlit Application
 
 ```bash
 streamlit run streamlit_app.py
@@ -283,7 +404,7 @@ streamlit run streamlit_app.py
 
 The application will open in your browser.
 
-### 6. Run the React Frontend
+### Step 6: Run the React Frontend
 
 Open another terminal:
 
@@ -293,85 +414,82 @@ npm install
 npm run dev
 ```
 
-## 🧪 Model Evaluation
+---
 
-ScreenSync includes evaluation scripts for comparing recommendation approaches.
+## 🧪 Running Recommendation Scripts
 
-The project evaluates:
-
-| Metric | Purpose |
-|---|---|
-| Precision@K | Measures the proportion of relevant recommendations. |
-| Recall@K | Measures how many relevant items are retrieved. |
-| Hit Rate | Measures whether at least one relevant item appears in recommendations. |
-| RMSE | Measures rating prediction error. |
-| MAE | Measures average absolute prediction error. |
-
-Run the evaluation:
+### Collaborative Filtering
 
 ```bash
-python src/evaluate_final_hybrid_model.py
+python src/recommend_collaborative.py
 ```
 
-Compare recommendation weights:
+### Content-Based Filtering
+
+```bash
+python src/recommend_content.py
+```
+
+### Hybrid Recommendations
+
+```bash
+python src/recommend_hybrid.py
+```
+
+### Compare Hybrid Weights
 
 ```bash
 python src/compare_hybrid_weights.py
 ```
 
-Run individual recommendation scripts:
+### Evaluate Hybrid Model
 
 ```bash
-python src/recommend_collaborative.py
-python src/recommend_content.py
-python src/recommend_hybrid.py
+python src/evaluate_final_hybrid_model.py
 ```
 
-## 📸 Application Screenshots
-
-Screenshots of the application will be added here.
-
-<!-- Add screenshots after creating the docs/screenshots folder.
-Example:
-![ScreenSync Home](docs/screenshots/home.png)
-![Movie Recommendations](docs/screenshots/recommendations.png)
--->
+---
 
 ## 🔮 Future Improvements
 
-- Improve recommendation quality with additional movie features.
+- Improve recommendation relevance using additional movie features.
 - Add user authentication and personalized profiles.
-- Integrate a larger movie catalog.
 - Explore deep learning-based recommendation techniques.
 - Improve movie search and filtering.
+- Integrate a larger movie catalog.
+- Incorporate user feedback into recommendations.
 - Deploy the application online.
-- Incorporate user feedback into recommendation improvements.
+
+---
 
 ## 🎓 Learning Outcomes
 
-Through ScreenSync, the project explores:
+Through ScreenSync, this project explores:
 
 - Building recommendation systems using Machine Learning.
 - Understanding Collaborative Filtering and Matrix Factorization.
 - Implementing Content-Based Filtering.
-- Combining multiple models using a hybrid approach.
+- Combining multiple recommendation models using hybrid scoring.
 - Preparing and processing real-world datasets.
 - Evaluating recommendation systems using quantitative metrics.
-- Integrating ML models into web applications.
+- Integrating machine learning models into interactive applications.
+- Working with external movie metadata APIs.
+
+---
 
 ## 🙌 Acknowledgements
 
 - [GroupLens Research](https://grouplens.org/) for the MovieLens dataset.
 - [TMDB](https://www.themoviedb.org/) for movie metadata and poster services.
+- Streamlit for the interactive application framework.
+- The open-source Python ecosystem.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ---
 
 <p align="center">
-  <strong>ScreenSync — Discover. Explore. Recommend. 🎬</strong>
-</p>
-
-<p align="center">
-  Developed as an AI and Machine Learning project.
+  <strong>🎬 ScreenSync — Discover. Explore. Recommend.</strong>
+  <br/>
+  Built with Python, Machine Learning and AI.
 </p>
